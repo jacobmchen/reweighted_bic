@@ -161,15 +161,14 @@ if __name__ == "__main__":
     samples = [500, 1000, 2500, 5000, 7500, 10000]
 
     if len(sys.argv) > 4:
-        coef_square = float(sys.argv[3])
-        coef = np.sqrt(float(sys.argv[3]))
+        coef = float(sys.argv[3])
         var = float(sys.argv[4])
     else:
         # define the coefficient to use in simulating the DGP
-        coef = np.sqrt(1.5)
+        coef = 1.5
 
         # define the variance to use in simulating the DGP for M
-        var = 2.875
+        var = 1
 
     # keep track of how many times scad and bic
     # are correct
@@ -183,7 +182,7 @@ if __name__ == "__main__":
     # set a flag for whether we are running the experiments with confounding
     run_with_confounding = True
 
-    verbose = False
+    verbose = True
 
     # run experiments
     for sample_size in samples:
@@ -225,7 +224,7 @@ if __name__ == "__main__":
         if seed == 0 and sample_size == 10000:
             # save the weights to a pickle file when the sample size is 10000
             # and seed is equal to 0
-            with open('pickle_files/frontdoor_weights_' + oracle + str(coef_square) + '_' + str(var) + '.pkl', 'wb') as file:
+            with open('pickle_files/frontdoor_weights_' + oracle + str(coef) + '_' + str(var) + '.pkl', 'wb') as file:
                 pickle.dump(weights, file)
 
         # run the experiments

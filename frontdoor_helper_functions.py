@@ -8,7 +8,7 @@ def generate_data(n, coef, var, confounding=True):
     coef specifies the strength of the dependency of Y on variables.
     """
     # define a baseline confounder
-    U = np.random.normal(0, 0.1, n)
+    U = np.random.normal(0, 1, n)
     
     # define the oracle propensity scores
     p_A1 = expit(U)
@@ -28,9 +28,9 @@ def generate_data(n, coef, var, confounding=True):
     # generate Y based on whether we want confounding
     # Y is just a function of U and M
     if confounding == True:
-        Y = coef*coef*U + coef*M + np.random.normal(0, 1, n)
+        Y = coef*U + M + np.random.normal(0, 0.1, n)
     else:
-        Y = coef*M + np.random.normal(0, 1, n)
+        Y = M + np.random.normal(0, np.sqrt(var), n)
 
     # create the dataframe, which includes the ground-truth weights that are
     # based on propensity scores
@@ -40,7 +40,7 @@ def generate_data(n, coef, var, confounding=True):
 
     return df
 
-def compute_weights(df, df_p, var, half_oracle=0):
+def compute_weights(df, df_p, var):
     """
     Compute the weights p*(A') p(M | A') / p(M | A)
     df_p is a copy of df except it contains randomized versions of the
@@ -65,22 +65,13 @@ def compute_weights(df, df_p, var, half_oracle=0):
     # get the estimates
     M_hat = np.matmul(Xmat, theta_hat)
 
-    # compute the pdfs for each observation
-    # estimate variance
-    if half_oracle == 2:
-        # if half_oracle is 2, then use the ground truth variance
-        sigma_square_hat = var
-    else:
-        # otherwise, estimate the variance
-        sigma_square_hat = 1/n * np.sum((M - M_hat)**2)
-
     # get the matrix of prime treatments
     Xmat_p = df_p[['A1', 'A2', 'A3', 'int']]
     # get the estimates for the randomized treatments
     M_hat_p = np.matmul(Xmat_p, theta_hat)
 
     # compute the log ratios for the pdf of M
-    log_ratio = -((M - M_hat_p)**2 - (M - M_hat)**2) / (2 * sigma_square_hat)
+    log_ratio = -((M - M_hat_p)**2 - (M - M_hat)**2) / (2 * var)
     # calculate the weights as a product of the three weights
     weights = 0.5**3 * np.exp(log_ratio)
 
@@ -96,10 +87,10 @@ def compute_oracle_weights(df, df_p, coef, var):
     treatment
     """
     # use the oracle DGP to get the means conditional on df values
-    M_hat = coef*df['A1'] - coef*df['A3']
+    M_hat = coef*df['A1'] + coef*df['A3']
 
     # use the oracle DGP to get the means conditional on df_p values
-    M_hat_p = coef*df_p['A1'] - coef*df_p['A3']
+    M_hat_p = coef*df_p['A1'] + coef*df_p['A3']
 
     # compute the log ratio of the pdfs of M
     log_ratio = -((df['M'] - M_hat_p)**2 - (df['M'] - M_hat)**2) / (2 * var)
