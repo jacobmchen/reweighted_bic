@@ -182,7 +182,7 @@ if __name__ == "__main__":
     # set a flag for whether we are running the experiments with confounding
     run_with_confounding = True
 
-    verbose = True
+    verbose = False
 
     # run experiments
     for sample_size in samples:
