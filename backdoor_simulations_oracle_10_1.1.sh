@@ -11,10 +11,10 @@
 #SBATCH --array=0-199
 
 # name the output and error files
-#SBATCH --output=frontdoor_no_oracle_1.25_6-%a.log
-#SBATCH --error=frontdoor_no_oracle_1.25_6-%a.err
+#SBATCH --output=backdoor_oracle_10_1.1-%a.log
+#SBATCH --error=backdoor_oracle_10_1.1-%a.err
 
 module load python/3.11.8
 
 # run the script using the job number as the seed
-python3 frontdoor_experiments.py $SLURM_ARRAY_TASK_ID 0 1.25 6
+python3 backdoor_experiments.py $SLURM_ARRAY_TASK_ID 1 10 1.1
